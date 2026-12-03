@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
+	<key>CFBundleDisplayName</key>
+	<string>QuotaTurtles</string>
+	<key>CFBundleExecutable</key>
+	<string>QuotaTurtles</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.quotaturtles.QuotaTurtles</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>QuotaTurtles</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>QuotaTurtles</string>
+	<key>NSLocationUsageDescription</key>
+	<string>QuotaTurtles 用你的大致位置在乌龟窝上方显示当地天气；位置只用来向 Open-Meteo 查询天气。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>QuotaTurtles 用你的大致位置在乌龟窝上方显示当地天气；位置只用来向 Open-Meteo 查询天气。</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+</dict>
+</plist>

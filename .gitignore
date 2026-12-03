@@ -1,0 +1,26 @@
+.build/
+.swiftpm/
+dist/
+.DS_Store
+*.xcuserstate
+config.json.bad
+secrets.json.bad
+
+# Local runtime data, signing material, build products and development notes
+.env
+.env.*
+*.log
+*.pem
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+*.provisionprofile
+*.keychain-db
+config.json
+secrets.json
+auth.json
+oauth_creds.json
+.handoff/
+media/
+__pycache__/

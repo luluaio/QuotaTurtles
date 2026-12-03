@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Tell QuotaTurtles that agents are interacting or working.
+# Any provider name works. Examples:
+#   ./scripts/quotaturtles-event --type delegate --from 'Antigravity:work' --to 'Codex:demo' --text '去把测试补上' --reply '收到，马上干！'
+#   ./scripts/quotaturtles-event --type working --to 'Codex:demo' --text '正在跑测试' --intensity 0.9
+#   ./scripts/quotaturtles-event --type peek --from 'Antigravity:work' --to 'Codex:demo' --text '👀 进展如何？' --reply '快写完啦！'
+#   ./scripts/quotaturtles-event --type done --from 'Antigravity:work' --to 'Codex:demo' --text '搞定啦！' --reply '太棒了！击掌🙌'
+#   ./scripts/quotaturtles-event --demo
+set -euo pipefail
+
+TYPE="chat"
+FROM_RAW=""
+TO_RAW=""
+TEXT=""
+REPLY=""
+INTENSITY=""
+DEMO=0
+PORT="${QUOTATURTLES_EVENT_PORT:-47823}"
+
+usage() {
+  echo "用法: quotaturtles-event --type delegate|working|done|failed|chat|report|celebrate|peek --from 提供方:账号 --to 提供方:账号 --text \"一句话\" [--reply \"回复\"] [--intensity 0.0..1.0] [--demo]" >&2
+  exit 2
+}
+
+json_escape() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\n'/ }
+  printf '"%s"' "$s"
+}
+
+actor_json() {
+  local raw=$1
+  if [[ -z "$raw" ]]; then
+    echo "null"
+    return
+  fi
+  local provider=${raw%%:*}
+  local account=""
+  if [[ "$raw" == *:* ]]; then
+    account=${raw#*:}
+  fi
+  printf '{"provider":%s,"account":%s}' "$(json_escape "$provider")" "$(json_escape "$account")"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --type) TYPE=${2:-}; shift 2 ;;
+    --from) FROM_RAW=${2:-}; shift 2 ;;
+    --to) TO_RAW=${2:-}; shift 2 ;;
+    --text) TEXT=${2:-}; shift 2 ;;
+    --reply) REPLY=${2:-}; shift 2 ;;
+    --intensity) INTENSITY=${2:-}; shift 2 ;;
+    --demo) DEMO=1; shift ;;
+    -h|--help) usage ;;
+    *) echo "不认识的参数: $1" >&2; usage ;;
+  esac
+done
+
+if [[ "$DEMO" == "1" ]]; then
+  DIR="${HOME}/Library/Application Support/QuotaTurtles"
+  mkdir -p "$DIR"
+  touch "${DIR}/demo-collab"
+  echo "已触发互动协作演示。"
+  exit 0
+fi
+
+if [[ -z "$TYPE" ]]; then
+  usage
+fi
+
+TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+EXTRA=""
+if [[ -n "$REPLY" ]]; then
+  EXTRA="${EXTRA},\"reply\":$(json_escape "$REPLY")"
+fi
+if [[ -n "$INTENSITY" ]]; then
+  EXTRA="${EXTRA},\"intensity\":${INTENSITY}"
+fi
+
+BODY=$(printf '{"type":%s,"from":%s,"to":%s,"text":%s,"ts":"%s"%s}' \
+  "$(json_escape "$TYPE")" \
+  "$(actor_json "$FROM_RAW")" \
+  "$(actor_json "$TO_RAW")" \
+  "$(json_escape "$TEXT")" \
+  "$TS" \
+  "$EXTRA")
+
+if command -v curl >/dev/null 2>&1; then
+  if curl --silent --show-error --fail --max-time 2 \
+      -H 'Content-Type: application/json' \
+      -d "$BODY" \
+      "http://127.0.0.1:${PORT}/event" >/dev/null; then
+    echo "已送到 QuotaTurtles（127.0.0.1:${PORT}）。"
+    exit 0
+  fi
+fi
+
+DIR="${HOME}/Library/Application Support/QuotaTurtles/events"
+mkdir -p "$DIR"
+FILE="${DIR}/event-$(date +%s)-$$.json"
+printf '%s\n' "$BODY" > "$FILE"
+echo "QuotaTurtles 没在听 ${PORT}，已写入 ${FILE}"
